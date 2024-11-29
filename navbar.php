@@ -25,14 +25,18 @@
           <li class="nav-item">
             <a class="nav-link" href="contact.php">Contact Us</a>
           </li>
+          <?php if ($_SESSION['logincheck'] == true) { ?>
+            <li class="nav-item">
+              <a class="nav-link" href="profile.php">Edit Profile</a>
+            </li>
+          <?php } ?>
         </ul>
         <?php if ($_SESSION['logincheck'] == true) { ?>
           <div class="user_option-box">
-            Welcome, <?php echo $_SESSION['name']; ?>
-            <a href="logout.php">
-              logout
-            </a>
-          </div><?php } ?>
+            Welcome, <?php echo $_SESSION['username']; ?>
+            <a href="logout.php">logout</a>
+          </div>
+        <?php } ?>
       </div>
     </nav>
   </div>
