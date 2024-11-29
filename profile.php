@@ -122,5 +122,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php else: ?>
         <p>No avatar uploaded.</p>
     <?php endif; ?>
+
+    <!-- Button to go back to index.php -->
+    <a href="index.php">Back to Home Page</a>
 </body>
 </html>
