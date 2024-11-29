@@ -33,7 +33,7 @@
         </ul>
         <?php if ($_SESSION['logincheck'] == true) { ?>
           <div class="user_option-box">
-            Welcome, <?php echo $_SESSION['name']; ?>
+            Welcome, <?php echo $_SESSION['username']; ?>
             <a href="logout.php">logout</a>
           </div>
         <?php } ?>
