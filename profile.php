@@ -28,21 +28,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $avatar_path = $user_data['avatar']; // Default to the current avatar
 
     if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
-        // Validate and move the uploaded file
         $avatar = $_FILES['avatar'];
-        $avatar_name = uniqid() . '_' . basename($avatar['name']);
-        $avatar_path = 'Assets/images/user-images/' . $avatar_name;
 
-        // Ensure the target directory exists
-        if (!file_exists('Assets/images/user-images')) {
-            mkdir('Assets/images/user-images', 0777, true);
-        }
+        // Validate the file type and extension
+        $allowed_types = ['image/jpeg', 'image/png'];
+        $allowed_extensions = ['jpg', 'jpeg', 'png'];
+        $file_info = pathinfo($avatar['name']);
+        $file_extension = strtolower($file_info['extension'] ?? '');
 
-        // Move the uploaded file
-        if (move_uploaded_file($avatar['tmp_name'], $avatar_path)) {
-            echo "Avatar uploaded successfully.<br>";
+        // Check if the file type and extension are allowed
+        if (!in_array($avatar['type'], $allowed_types) || !in_array($file_extension, $allowed_extensions)) {
+            echo "Invalid file type. Only JPG and PNG files are allowed.<br>";
+        } elseif ($avatar['size'] > 2 * 1024 * 1024) { // Limit file size to 2MB
+            echo "File size exceeds the allowed limit of 2 MB.<br>";
         } else {
-            echo "Error uploading avatar.<br>";
+            // Generate a unique file name
+            $avatar_name = uniqid('avatar_', true) . '.' . $file_extension;
+            $new_avatar_path = 'Assets/images/user-images/' . $avatar_name;
+
+            // Ensure the target directory exists
+            if (!file_exists('Assets/images/user-images')) {
+                mkdir('Assets/images/user-images', 0777, true);
+            }
+
+            // Delete the old avatar if it's not the default
+            if (!empty($user_data['avatar']) && $user_data['avatar'] !== 'Assets/images/user-images/default-avatar.png') {
+                if (file_exists($user_data['avatar'])) {
+                    unlink($user_data['avatar']); // Delete the old avatar file
+                }
+            }
+
+            // Move the uploaded file to the user-images directory
+            if (move_uploaded_file($avatar['tmp_name'], $new_avatar_path)) {
+                $avatar_path = $new_avatar_path; // Update the avatar path to the new file
+                echo "Avatar uploaded successfully.<br>";
+            } else {
+                echo "Error uploading avatar.<br>";
+            }
         }
     }
 
