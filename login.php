@@ -29,7 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if (password_verify($password, $user['password'])) {
             // Password is correct, start the session
             $login = true;
-            $_SESSION['name'] = $username;
+            $_SESSION['username'] = $username;
             $_SESSION['logincheck'] = $login;
 
             // Update isLoggedIn to true
