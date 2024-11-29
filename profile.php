@@ -4,8 +4,15 @@ session_start();
 // Database connection
 $db = new SQLite3('/usr/share/nginx/Honeypot-group-33/database.db');
 
+// Ensure that the user is logged in
+if (!isset($_SESSION['user_id'])) {
+    // Redirect to the login page or show an error message
+    header('Location: login.php');
+    exit;
+}
+
 // Assuming the user is logged in and their user ID is stored in the session
-$user_id = $_SESSION['user_id'] ?? 1;  // Example user_id, replace with actual session value
+$user_id = $_SESSION['user_id'];
 
 // Get the current user info from the database
 function getUserInfo($db, $user_id) {
