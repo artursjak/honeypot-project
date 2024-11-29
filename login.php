@@ -1,22 +1,49 @@
 <?php
+session_start(); // Start session at the top
 
 $login = false;
+$showErr = ""; // Initialize the error message
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    include 'config/constants.php';
+    // Database path
+    $db_path = '/usr/share/nginx/Honeypot-group-33/database.db';
+
+    // Connect to SQLite3 database
+    $db = new SQLite3($db_path);
+
+    // Retrieve form data
     $username = $_POST["username"];
     $password = $_POST["pass"];
-    $sql = "SELECT * FROM `users` WHERE  `username` = '$username' AND `password` = '$password'";
-    $result = mysqli_query($conn, $sql);
-    $num = mysqli_num_rows($result);
-    if ($num == 1) {
-        session_start();
-        $login = true;
-        $_SESSION['name'] = $username;
-        $_SESSION['logincheck'] = $login;
-        header("Location: index.php");
+
+    // Prepare SQL statement to prevent SQL injection
+    $stmt = $db->prepare("SELECT * FROM users WHERE username = :username");
+    $stmt->bindValue(':username', $username, SQLITE3_TEXT);
+    $result = $stmt->execute();
+
+    // Fetch user data
+    $user = $result->fetchArray(SQLITE3_ASSOC);
+
+    // Check if user exists and verify password
+    if ($user) {
+        // Verify the password using password_verify
+        if (password_verify($password, $user['password'])) {
+            // Password is correct, start the session
+            $login = true;
+            $_SESSION['name'] = $username;
+            $_SESSION['logincheck'] = $login;
+
+            // Redirect to the index page
+            header("Location: index.php");
+            exit(); // Important to prevent further script execution
+        } else {
+            $showErr = "Invalid Credentials"; // Invalid password
+        }
     } else {
-        $showErr = "Invalid Creds";
+        $showErr = "Invalid Credentials"; // User not found
     }
+
+    // Close the database connection
+    $db->close();
 }
 ?>
 
@@ -26,7 +53,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- for title img -->
     <link rel="shortcut icon" type="image/icon" href="Assets/images/favicon.jpg" />
     <link rel="stylesheet" href="Assets/css/font-awesome.min.css">
     <link rel="stylesheet" href="Assets/css/userlogin.css" />
@@ -40,9 +66,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <form action="login.php" class="sign-in-form" method="post">
                     <h2 class="title">Login</h2>
                     <?php
-                    if (isset($showErr)) {
-                        echo '<h3 style="color:red">Invalid Credentials</h3>';
-                        echo '<h3 style="color:red">New Here? Click to register button</h3>';
+                    if (!empty($showErr)) {
+                        echo '<h3 style="color:red">' . $showErr . '</h3>';
                     }
                     ?>
                     <div class="input-field">
@@ -71,14 +96,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             Register
                         </button>
                     </a>
-
                 </div>
                 <img src="Assets/images/login/log.svg" class="image" alt="" />
             </div>
         </div>
     </div>
-
-    <!-- <script src="assets/js/app.js"></script> -->
 </body>
 
 </html>
