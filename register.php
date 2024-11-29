@@ -1,6 +1,4 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1); //remove these too
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Database path
@@ -43,7 +41,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 header("Location: login.php");
                 exit();
             } else {
-                $showErr = "An error occurred while registering. Please try again:" . $db->lastErrorMsg(); //remove message later
+                $showErr = "An error occurred while registering. Please try again:";
             }
         }
     } else {
