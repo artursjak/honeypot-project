@@ -32,6 +32,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['name'] = $username;
             $_SESSION['logincheck'] = $login;
 
+            // Update isLoggedIn to true
+            $updateStmt = $db->prepare("UPDATE users SET isLoggedIn = 1 WHERE username = :username");
+            $updateStmt->bindValue(':username', $username, SQLITE3_TEXT);
+            $updateStmt->execute();
+
             // Redirect to the index page
             header("Location: index.php");
             exit(); // Important to prevent further script execution
