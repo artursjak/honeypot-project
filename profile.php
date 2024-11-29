@@ -4,28 +4,29 @@ session_start();
 // Database connection
 $db = new SQLite3('/usr/share/nginx/Honeypot-group-33/database.db');
 
-session_start();
-if ($_SESSION['logincheck'] != true) {
-  header('Location: login.php');
+// Check if user is logged in by checking if the session variable 'logincheck' is set to true
+if (!isset($_SESSION['logincheck']) || $_SESSION['logincheck'] !== true) {
+    header('Location: login.php');
+    exit(); // Ensure script stops after redirect
 }
 
-// Assuming the user is logged in and their user ID is stored in the session
-$user_id = $_SESSION['user_id'];
-
 // Get the current user info from the database
-function getUserInfo($db, $user_id) {
-    $stmt = $db->prepare("SELECT * FROM users WHERE id = :id");
-    $stmt->bindValue(':id', $user_id, SQLITE3_INTEGER);
+function getUserInfo($db, $username) {
+    $stmt = $db->prepare("SELECT * FROM users WHERE username = :username");
+    $stmt->bindValue(':username', $username, SQLITE3_TEXT);
     $result = $stmt->execute();
     return $result->fetchArray(SQLITE3_ASSOC);
 }
 
+// Assuming the user is logged in and their username is stored in the session
+$username = $_SESSION['username'];
+
 // Fetch current user data
-$user_data = getUserInfo($db, $user_id);
+$user_data = getUserInfo($db, $username);
 
 // Handle form submission for updating data
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = $_POST['username'];
+    $new_username = $_POST['username'];
     $fullname = $_POST['fullname'];
     $email = $_POST['email'];
 
@@ -74,16 +75,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Update user data in the database
-    $stmt = $db->prepare("UPDATE users SET username = :username, fullname = :fullname, email = :email, avatar = :avatar WHERE id = :id");
-    $stmt->bindValue(':username', $username, SQLITE3_TEXT);
+    $stmt = $db->prepare("UPDATE users SET username = :username, fullname = :fullname, email = :email, avatar = :avatar WHERE username = :current_username");
+    $stmt->bindValue(':username', $new_username, SQLITE3_TEXT);
     $stmt->bindValue(':fullname', $fullname, SQLITE3_TEXT);
     $stmt->bindValue(':email', $email, SQLITE3_TEXT);
     $stmt->bindValue(':avatar', $avatar_path, SQLITE3_TEXT);
-    $stmt->bindValue(':id', $user_id, SQLITE3_INTEGER);
+    $stmt->bindValue(':current_username', $username, SQLITE3_TEXT);
     $stmt->execute();
 
     // Refresh the user data after updating
-    $user_data = getUserInfo($db, $user_id);
+    $user_data = getUserInfo($db, $new_username); // Use new username if it has changed
+    $_SESSION['username'] = $new_username; // Update session username if changed
 }
 
 ?>
