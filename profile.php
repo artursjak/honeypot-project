@@ -2,7 +2,7 @@
 session_start();
 
 // Database connection
-$db = new SQLite3('path_to_your_database.db');
+$db = new SQLite3('/usr/share/nginx/Honeypot-group-33/database.db');
 
 // Assuming the user is logged in and their user ID is stored in the session
 $user_id = $_SESSION['user_id'] ?? 1;  // Example user_id, replace with actual session value
