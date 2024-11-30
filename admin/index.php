@@ -18,7 +18,7 @@ $result = $query->execute();
 $userData = $result->fetchArray(SQLITE3_ASSOC);
 
 // Check if the user is an admin
-if (!$userData || $userData['isAdmin'] !== true) {
+if (!$userData || $userData['isAdmin'] != 1) {
     header('Location: /index.php');
     exit();
 }
