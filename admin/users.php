@@ -34,8 +34,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_user_id'])) {
     $toggle_stmt->execute();
 }
 
-// Fetch all users
-$users_stmt = $db->prepare("SELECT id, fullname, email, username, password, isDisabled, isAdmin, created_at FROM users");
+// Determine if we should filter by logged in users
+$filter_logged_in = isset($_GET['filter']) && $_GET['filter'] === 'logged_in';
+$users_stmt = $filter_logged_in 
+    ? $db->prepare("SELECT id, fullname, email, username, password, isDisabled, isAdmin, isLoggedIn, created_at FROM users WHERE isLoggedIn = 1")
+    : $db->prepare("SELECT id, fullname, email, username, password, isDisabled, isAdmin, isLoggedIn, created_at FROM users");
+
 $users_result = $users_stmt->execute();
 ?>
 
@@ -90,6 +94,16 @@ $users_result = $users_stmt->execute();
             background-color: green;
             color: white;
         }
+
+        .toggle-btn {
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+        }
     </style>
 </head>
 
@@ -99,6 +113,12 @@ $users_result = $users_stmt->execute();
     <section class="admin_section">
         <div class="container">
             <h2>Admin Panel - User Management</h2>
+            <form method="GET" style="display: inline;">
+                <input type="hidden" name="filter" value="<?= $filter_logged_in ? 'all' : 'logged_in' ?>">
+                <button type="submit" class="toggle-btn">
+                    <?= $filter_logged_in ? 'View All Users' : 'View Currently Logged In Users' ?>
+                </button>
+            </form>
             <table>
                 <thead>
                     <tr>
@@ -108,6 +128,7 @@ $users_result = $users_stmt->execute();
                         <th>Password</th>
                         <th>isDisabled</th>
                         <th>isAdmin</th>
+                        <th>isLoggedIn</th> <!-- New Column -->
                         <th>Created At</th>
                         <th>Actions</th>
                     </tr>
@@ -121,6 +142,7 @@ $users_result = $users_stmt->execute();
                             <td><?= htmlspecialchars($user['password']) ?></td>
                             <td><?= $user['isDisabled'] ? 'Yes' : 'No' ?></td>
                             <td><?= $user['isAdmin'] ? 'Yes' : 'No' ?></td>
+                            <td><?= $user['isLoggedIn'] ? 'Yes' : 'No' ?></td> <!-- Displaying isLoggedIn -->
                             <td><?= htmlspecialchars($user['created_at']) ?></td>
                             <td>
                                 <form method="POST" style="display: inline;">
