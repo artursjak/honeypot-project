@@ -25,23 +25,28 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Check if user exists and verify password
     if ($user) {
-        // Verify the password using password_verify
-        if (password_verify($password, $user['password'])) {
-            // Password is correct, start the session
-            $login = true;
-            $_SESSION['username'] = $username;
-            $_SESSION['logincheck'] = $login;
-
-            // Update isLoggedIn to true
-            $updateStmt = $db->prepare("UPDATE users SET isLoggedIn = 1 WHERE username = :username");
-            $updateStmt->bindValue(':username', $username, SQLITE3_TEXT);
-            $updateStmt->execute();
-
-            // Redirect to the index page
-            header("Location: index.php");
-            exit(); // Important to prevent further script execution
+        // Check if the user account is disabled
+        if ($user['isDisabled'] == 1) {
+            $showErr = "Your account is disabled"; // Account is disabled
         } else {
-            $showErr = "Invalid Credentials"; // Invalid password
+            // Verify the password using password_verify
+            if (password_verify($password, $user['password'])) {
+                // Password is correct, start the session
+                $login = true;
+                $_SESSION['username'] = $username;
+                $_SESSION['logincheck'] = $login;
+
+                // Update isLoggedIn to true
+                $updateStmt = $db->prepare("UPDATE users SET isLoggedIn = 1 WHERE username = :username");
+                $updateStmt->bindValue(':username', $username, SQLITE3_TEXT);
+                $updateStmt->execute();
+
+                // Redirect to the index page
+                header("Location: index.php");
+                exit(); // Important to prevent further script execution
+            } else {
+                $showErr = "Invalid Credentials"; // Invalid password
+            }
         }
     } else {
         $showErr = "Invalid Credentials"; // User not found
@@ -91,7 +96,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <div class="panels-container">
             <div class="panel left-panel">
                 <div class="content">
-                    <h3>New here ?</h3>
+                    <h3>New here?</h3>
                     <p>
                         Lorem ipsum, dolor sit amet consectetur adipisicing elit. Debitis,
                         ex ratione. Aliquid!

@@ -11,7 +11,7 @@ if (isset($_SESSION['logincheck']) && $_SESSION['logincheck'] === true) {
 
     // Prepare the SQL statement to set isLoggedIn to false for the logged-in user
     $updateStmt = $db->prepare("UPDATE users SET isLoggedIn = 0 WHERE username = :username");
-    $updateStmt->bindValue(':username', $_SESSION['name'], SQLITE3_TEXT);
+    $updateStmt->bindValue(':username', $_SESSION['username'], SQLITE3_TEXT);
     $updateStmt->execute(); // Execute the update
 
     // Close the database connection
