@@ -22,8 +22,6 @@ if (!$userData || $userData['isAdmin'] !== true) {
     header('Location: /index.php');
     exit();
 }
-
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -89,8 +87,8 @@ if (!$userData || $userData['isAdmin'] !== true) {
                 </div>
             </div>
             <div class="btn-box">
-                <a href="logout.php">
-                    Logout
+                <a href="/index.php" class="btn btn-primary">
+                    Back To Home Page
                 </a>
             </div>
         </div>
