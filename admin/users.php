@@ -22,16 +22,20 @@ if (!$user_data || $user_data['isAdmin'] != 1) {
     exit();
 }
 
-// Handle disabling a user
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['disable_user_id'])) {
-    $user_id = intval($_POST['disable_user_id']);
-    $disable_stmt = $db->prepare("UPDATE users SET isDisabled = 1 WHERE id = :id");
-    $disable_stmt->bindValue(':id', $user_id, SQLITE3_INTEGER);
-    $disable_stmt->execute();
+// Handle enabling/disabling a user
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_user_id'])) {
+    $user_id = intval($_POST['toggle_user_id']);
+    $current_status = intval($_POST['current_status']); // 0 for enabled, 1 for disabled
+    $new_status = $current_status ? 0 : 1; // Toggle the status
+
+    $toggle_stmt = $db->prepare("UPDATE users SET isDisabled = :new_status WHERE id = :id");
+    $toggle_stmt->bindValue(':new_status', $new_status, SQLITE3_INTEGER);
+    $toggle_stmt->bindValue(':id', $user_id, SQLITE3_INTEGER);
+    $toggle_stmt->execute();
 }
 
 // Fetch all users
-$users_stmt = $db->prepare("SELECT id, fullname, email, username, password, avatar, isDisabled, isAdmin, created_at FROM users");
+$users_stmt = $db->prepare("SELECT id, fullname, email, username, password, isDisabled, isAdmin, created_at FROM users");
 $users_result = $users_stmt->execute();
 ?>
 
@@ -70,24 +74,21 @@ $users_result = $users_stmt->execute();
             background-color: #f4f4f4;
         }
 
-        img {
-            max-width: 50px;
-            height: auto;
-            border-radius: 50%;
-        }
-
         .disable-btn {
-            background-color: red;
-            color: white;
-            border: none;
             padding: 5px 10px;
             cursor: pointer;
             border-radius: 5px;
+            border: none;
         }
 
-        .disable-btn:disabled {
-            background-color: gray;
-            cursor: not-allowed;
+        .disable-btn.disable {
+            background-color: red;
+            color: white;
+        }
+
+        .disable-btn.enable {
+            background-color: green;
+            color: white;
         }
     </style>
 </head>
@@ -101,7 +102,6 @@ $users_result = $users_stmt->execute();
             <table>
                 <thead>
                     <tr>
-                        <th>Avatar</th>
                         <th>Full Name</th>
                         <th>Email</th>
                         <th>Username</th>
@@ -115,7 +115,6 @@ $users_result = $users_stmt->execute();
                 <tbody>
                     <?php while ($user = $users_result->fetchArray(SQLITE3_ASSOC)) { ?>
                         <tr>
-                            <td><img src="<?= htmlspecialchars($user['avatar']) ?>" alt="Avatar"></td>
                             <td><?= htmlspecialchars($user['fullname']) ?></td>
                             <td><?= htmlspecialchars($user['email']) ?></td>
                             <td><?= htmlspecialchars($user['username']) ?></td>
@@ -124,10 +123,11 @@ $users_result = $users_stmt->execute();
                             <td><?= $user['isAdmin'] ? 'Yes' : 'No' ?></td>
                             <td><?= htmlspecialchars($user['created_at']) ?></td>
                             <td>
-                                <form method="POST">
-                                    <input type="hidden" name="disable_user_id" value="<?= $user['id'] ?>">
-                                    <button type="submit" class="disable-btn" <?= $user['isDisabled'] ? 'disabled' : '' ?>>
-                                        Disable
+                                <form method="POST" style="display: inline;">
+                                    <input type="hidden" name="toggle_user_id" value="<?= $user['id'] ?>">
+                                    <input type="hidden" name="current_status" value="<?= $user['isDisabled'] ?>">
+                                    <button type="submit" class="disable-btn <?= $user['isDisabled'] ? 'enable' : 'disable' ?>">
+                                        <?= $user['isDisabled'] ? 'Enable' : 'Disable' ?>
                                     </button>
                                 </form>
                             </td>
