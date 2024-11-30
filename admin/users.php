@@ -114,6 +114,12 @@ $users_result = $users_stmt->execute();
             background-color: #6c757d; /* Grey color for back button */
             color: white;
         }
+
+        /* New style for responsive table */
+        .table-responsive {
+            overflow-x: auto; /* Enable horizontal scrolling */
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+        }
     </style>
 </head>
 
@@ -137,45 +143,48 @@ $users_result = $users_stmt->execute();
                     <?= $filter_logged_in ? 'View All Users' : 'View Currently Logged In Users' ?>
                 </button>
             </form>
-            
-            <table>
-                <thead>
-                    <tr>
-                        <th>Full Name</th>
-                        <th>Email</th>
-                        <th>Username</th>
-                        <th>Password</th>
-                        <th>isDisabled</th>
-                        <th>isAdmin</th>
-                        <th>isLoggedIn</th>
-                        <th>Created At</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php while ($user = $users_result->fetchArray(SQLITE3_ASSOC)) { ?>
+
+            <!-- Responsive table wrapper -->
+            <div class="table-responsive">
+                <table>
+                    <thead>
                         <tr>
-                            <td><?= htmlspecialchars($user['fullname']) ?></td>
-                            <td><?= htmlspecialchars($user['email']) ?></td>
-                            <td><?= htmlspecialchars($user['username']) ?></td>
-                            <td><?= htmlspecialchars($user['password']) ?></td>
-                            <td><?= $user['isDisabled'] ? 'Yes' : 'No' ?></td>
-                            <td><?= $user['isAdmin'] ? 'Yes' : 'No' ?></td>
-                            <td><?= $user['isLoggedIn'] ? 'Yes' : 'No' ?></td>
-                            <td><?= htmlspecialchars($user['created_at']) ?></td>
-                            <td>
-                                <form method="POST" style="display: inline;">
-                                    <input type="hidden" name="toggle_user_id" value="<?= $user['id'] ?>">
-                                    <input type="hidden" name="current_status" value="<?= $user['isDisabled'] ?>">
-                                    <button type="submit" class="disable-btn <?= $user['isDisabled'] ? 'enable' : 'disable' ?>">
-                                        <?= $user['isDisabled'] ? 'Enable' : 'Disable' ?>
-                                    </button>
-                                </form>
-                            </td>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Username</th>
+                            <th>Password</th>
+                            <th>isDisabled</th>
+                            <th>isAdmin</th>
+                            <th>isLoggedIn</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
                         </tr>
-                    <?php } ?>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        <?php while ($user = $users_result->fetchArray(SQLITE3_ASSOC)) { ?>
+                            <tr>
+                                <td><?= htmlspecialchars($user['fullname']) ?></td>
+                                <td><?= htmlspecialchars($user['email']) ?></td>
+                                <td><?= htmlspecialchars($user['username']) ?></td>
+                                <td><?= htmlspecialchars($user['password']) ?></td>
+                                <td><?= $user['isDisabled'] ? 'Yes' : 'No' ?></td>
+                                <td><?= $user['isAdmin'] ? 'Yes' : 'No' ?></td>
+                                <td><?= $user['isLoggedIn'] ? 'Yes' : 'No' ?></td>
+                                <td><?= htmlspecialchars($user['created_at']) ?></td>
+                                <td>
+                                    <form method="POST" style="display: inline;">
+                                        <input type="hidden" name="toggle_user_id" value="<?= $user['id'] ?>">
+                                        <input type="hidden" name="current_status" value="<?= $user['isDisabled'] ?>">
+                                        <button type="submit" class="disable-btn <?= $user['isDisabled'] ? 'enable' : 'disable' ?>">
+                                            <?= $user['isDisabled'] ? 'Enable' : 'Disable' ?>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php } ?>
+                    </tbody>
+                </table>
+            </div> <!-- End of table-responsive -->
         </div>
     </section>
 
