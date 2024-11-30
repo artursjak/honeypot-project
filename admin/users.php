@@ -6,7 +6,7 @@ $db = new SQLite3('/usr/share/nginx/Honeypot-group-33/database.db');
 
 // Check if the user is logged in
 if (!isset($_SESSION['logincheck']) || $_SESSION['logincheck'] !== true) {
-    header('Location: /usr/share/nginx/Honeypot-group-33/login.php');
+    header('Location: login.php');
     exit();
 }
 
@@ -18,7 +18,7 @@ $result = $stmt->execute();
 $user_data = $result->fetchArray(SQLITE3_ASSOC);
 
 if (!$user_data || $user_data['isAdmin'] != 1) {
-    header('Location: /usr/share/nginx/Honeypot-group-33/index.php');
+    header('Location: index.php');
     exit();
 }
 
