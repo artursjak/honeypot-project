@@ -5,7 +5,7 @@ session_start();
 $db = new SQLite3('/usr/share/nginx/Honeypot-group-33/database.db');
 
 // Check if the user is logged in
-if (!isset($_SESSION['loginCheck']) || $_SESSION['loginCheck'] !== true) {
+if ($_SESSION['logincheck'] != true) {
     header('Location: /login.php');
     exit();
 }
