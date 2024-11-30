@@ -53,7 +53,7 @@ if (isset($_SESSION['username'])) {
 
           <?php if ($isAdmin) { // Show Admin Panel button if the user is an admin ?>
             <li class="nav-item">
-              <a class="nav-link" href="/HoneypotGroup33/admin/index.php">Admin Panel</a>
+              <a class="nav-link" href="/admin/index.php">Admin Panel</a>
             </li>
           <?php } ?>
         </ul>
