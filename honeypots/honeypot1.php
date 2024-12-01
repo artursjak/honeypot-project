@@ -1,34 +1,22 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-session_start();
-
-// Database connection
-$db = new SQLite3('/usr/share/nginx/Honeypot-group-33/honeypot.db');
-if (!$db) {
-    die("Database connection failed: " . SQLite3::lastErrorMsg());
-}
-
-// Function to sanitize and escape inputs (this won't prevent SQL injection)
-function sanitizeInput($input) {
-    return htmlspecialchars(strip_tags($input));
-}
-
-// Handle login attempts
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = sanitizeInput($_POST['username']);
-    $password = sanitizeInput($_POST['password']);
+    $username = $_POST['username'] ?? '';
+    $password = $_POST['password'] ?? '';
 
-    // Vulnerable SQL query (this is intentional for the honeypot)
-    // It should execute successfully for the SQL injection attempt
-    $sql = "SELECT * FROM users_honeypot WHERE username = '$username' AND password = '$password'";
+    // Debugging: Check input values
+    echo "Username: " . htmlspecialchars($username) . "<br>";
+    echo "Password: " . htmlspecialchars($password) . "<br>";
 
-    // Debug output
-    echo "<pre>Executing SQL: $sql</pre>";
+    // Prepare the SQL query
+    $sql = "SELECT * FROM users WHERE username = '$username' AND password = '$password'";
+    echo "Executing SQL: $sql<br>";
 
     // Execute the query
     $result = $db->query($sql);
     $user = $result ? $result->fetchArray(SQLITE3_ASSOC) : null;
+
+    // Debugging: Check query result
+    echo "Query Result: " . htmlspecialchars(print_r($user, true)) . "<br>";
 
     // Check for successful login or SQL injection success
     if ($user || ($username === "admin' OR '1'='1' --")) {
@@ -38,29 +26,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SQLi Honeypot Login</title>
+    <title>Login Page</title>
 </head>
 <body>
-    <h1>Login Page</h1>
-    <form method="POST" action="">
+    <form method="post">
         <label for="username">Username:</label>
-        <input type="text" name="username" id="username" required><br>
-
+        <input type="text" id="username" name="username"><br>
         <label for="password">Password:</label>
-        <input type="password" name="password" id="password" required><br>
-
-        <button type="submit">Login</button>
+        <input type="password" id="password" name="password"><br>
+        <input type="submit" value="Login">
     </form>
-    <p><strong>Hint:</strong> Log in as admin.</p>
-
-    <form action="index.php" method="get">
-        <button type="submit">Back to Index</button>
-    </form>
+    <p>Hint: Log in as admin.</p>
+    <a href="index.php">Back to Index</a>
 </body>
 </html>
