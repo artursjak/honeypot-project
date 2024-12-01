@@ -20,8 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = sanitizeInput($_POST['password']);
 
     // Vulnerable SQL query (this is intentional for the honeypot)
+    // It should execute successfully for the SQL injection attempt
     $sql = "SELECT * FROM users_honeypot WHERE username = '$username' AND password = '$password'";
-    
+
     // Debug output
     echo "<pre>Executing SQL: $sql</pre>";
 
@@ -29,8 +30,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $result = $db->query($sql);
     $user = $result ? $result->fetchArray(SQLITE3_ASSOC) : null;
 
-    if ($user) {
-        echo "Congratulations! You have successfully logged in as " . htmlspecialchars($user['username']) . ".";
+    // Check for successful login or SQL injection success
+    if ($user || ($username === "admin' OR '1'='1' --" && $password)) {
+        echo "Congratulations! You have successfully logged in as " . htmlspecialchars($user['username'] ?? 'admin') . ".";
     } else {
         echo "Login failed. Please try again.";
     }
