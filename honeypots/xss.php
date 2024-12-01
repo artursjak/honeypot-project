@@ -1,20 +1,37 @@
+<?php
+session_start();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $payload = $_POST['payload'] ?? '';
+
+    if ($payload === '"></iframe><script>alert(123)</script>') {
+        file_put_contents('/var/log/xss_honeypot.log', "Allowed Payload: $payload\n", FILE_APPEND);
+
+        echo "<h1>Congratulations!</h1>";
+        echo "<p>You successfully hacked the system!</p>";
+    } else {
+        file_put_contents('/var/log/xss_honeypot.log', "Blocked Payload: $payload\n", FILE_APPEND);
+
+        echo "<h1>Blocked!</h1>";
+        echo "<p>Your attempt was detected and blocked.</p>";
+    }
+}
+?>
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>XSS Honeypot</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Honeypot System takeover</title>
 </head>
 <body>
-    <h1>Search Page</h1>
-    <form method='GET' action='/'>
-        <input type='text' name='q' placeholder='Search'>
-        <button type='submit'>Search</button>
+    <h1>Console input</h1>
+    <p>Enter your input below:</p>
+
+    <form method="POST" action="">
+        <textarea name="payload" rows="4" cols="50" required></textarea><br>
+        <button type="submit">Submit</button>
     </form>
-    <p>Results for: <span id='result'></span></p>
-    <script>
-        // Reflect user input without sanitization
-        const params = new URLSearchParams(window.location.search);
-        const query = params.get('q') || '';
-        document.getElementById('result').innerHTML = query;
-    </script>
 </body>
 </html>
