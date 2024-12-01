@@ -46,8 +46,8 @@ session_start();
     </style>
 </head>
 <body>
-    <h1>Honeypot Index</h1>
-    <p>Welcome to the Honeypot index page. Here are the available honeypot files:</p>
+    <h1>Honeypots page</h1>
+    <p>Welcome to the Honeypots page. Here are the available honeypots:</p>
     <ul>
         <li><a href="honeypot1.php">Honeypot 1</a></li>
         <li><a href="honeypot2.php">Honeypot 2</a></li>
