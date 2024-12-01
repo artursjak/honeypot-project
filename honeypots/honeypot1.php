@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     echo "Password: " . htmlspecialchars($password) . "<br>";
 
     // Prepare the SQL query
-    $sql = "SELECT * FROM users WHERE username = '$username' AND password = '$password'";
+    $sql = "SELECT * FROM users_honeypot WHERE username = '$username' AND password = '$password'";
     echo "Executing SQL: $sql<br>";
 
     // Execute the query
