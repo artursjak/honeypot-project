@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = sanitizeInput($_POST['password']);
 
     // Attempt to log in using user input
-    $sql = "SELECT * FROM users WHERE username = '$username' AND password = '$password'";
+    $sql = "SELECT * FROM users_honeypot WHERE username = '$username' AND password = '$password'";
     $result = $db->query($sql);
     $user = $result ? $result->fetchArray(SQLITE3_ASSOC) : null;
 
