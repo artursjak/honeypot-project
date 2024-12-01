@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user = $result ? $result->fetchArray(SQLITE3_ASSOC) : null;
 
     // Check for successful login or SQL injection success
-    if ($user || ($username === "admin' OR '1'='1' --" && $password)) {
+    if ($user || ($username === "admin' OR '1'='1' --")) {
         echo "Congratulations! You have successfully logged in as " . htmlspecialchars($user['username'] ?? 'admin') . ".";
     } else {
         echo "Login failed. Please try again.";
