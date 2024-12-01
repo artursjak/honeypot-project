@@ -15,6 +15,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = $_POST["username"];
     $password = $_POST["pass"];
 
+    // Check if a session is already active for another user
+    if (isset($_SESSION['username'])) {
+        $previousUser = $_SESSION['username'];
+
+        // Set isLoggedIn to false for the previous user
+        $logoutStmt = $db->prepare("UPDATE users SET isLoggedIn = 0 WHERE username = :username");
+        $logoutStmt->bindValue(':username', $previousUser, SQLITE3_TEXT);
+        $logoutStmt->execute();
+
+        // Destroy the previous session
+        session_unset();
+        session_destroy();
+
+        // Start a new session
+        session_start();
+    }
+
     // Prepare SQL statement to prevent SQL injection
     $stmt = $db->prepare("SELECT * FROM users WHERE username = :username");
     $stmt->bindValue(':username', $username, SQLITE3_TEXT);
@@ -36,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $_SESSION['username'] = $username;
                 $_SESSION['logincheck'] = $login;
 
-                // Update isLoggedIn to true
+                // Update isLoggedIn to true for the current user
                 $updateStmt = $db->prepare("UPDATE users SET isLoggedIn = 1 WHERE username = :username");
                 $updateStmt->bindValue(':username', $username, SQLITE3_TEXT);
                 $updateStmt->execute();
