@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Check for successful login or SQL injection success
     if ($user) {
-        echo "Congratulations! You have successfully logged in as " . htmlspecialchars($user['username'] ?? 'admin') . ".";
+        echo "Congratulations! You have successfully logged in as " . htmlspecialchars($user['username']) . ".";
     } else {
         echo "Login failed. Please try again.";
     }
@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 
     <form action="/login.php" method="get">
-        <button type="submit">Go To Log In page</button>
+        <button type="submit">Go To Log In Page</button>
     </form>
 </body>
 </html>
