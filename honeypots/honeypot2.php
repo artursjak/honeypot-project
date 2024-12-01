@@ -3,6 +3,7 @@ session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $payload = $_POST['payload'] ?? '';
+    $timestamp = date('Y-m-d\TH:i:s');
 
     if ($payload === '"></iframe><script>alert(123)</script>') {
         file_put_contents('/var/log/xss_honeypot.log', "Allowed Payload: $payload\n", FILE_APPEND);
