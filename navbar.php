@@ -45,6 +45,9 @@ if (isset($_SESSION['username'])) {
           <li class="nav-item">
             <a class="nav-link" href="contact.php">Contact Us</a>
           </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/honeypots/index.php">Honeypots</a>
+          </li>
           <?php if ($_SESSION['logincheck'] == true) { ?>
             <li class="nav-item">
               <a class="nav-link" href="profile.php">Edit Profile</a>
