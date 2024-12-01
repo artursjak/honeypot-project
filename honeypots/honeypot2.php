@@ -3,15 +3,25 @@ session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $payload = $_POST['payload'] ?? '';
-    $timestamp = date('Y-m-d\TH:i:s');
+    $timestamp = date('Y-m-d\TH:i:s'); 
 
     if ($payload === '"></iframe><script>alert(123)</script>') {
-        file_put_contents('/var/log/xss_honeypot.log', "Allowed Payload: $payload\n", FILE_APPEND);
+        $logEntry = json_encode([
+            'timestamp' => $timestamp,
+            'status' => 'allowed',
+            'payload' => $payload
+        ]) . PHP_EOL;
+        file_put_contents('/var/log/xss_honeypot.log', $logEntry, FILE_APPEND);
 
         echo "<h1>Congratulations!</h1>";
         echo "<p>You successfully hacked the system!</p>";
     } else {
-        file_put_contents('/var/log/xss_honeypot.log', "Blocked Payload: $payload\n", FILE_APPEND);
+        $logEntry = json_encode([
+            'timestamp' => $timestamp,
+            'status' => 'blocked',
+            'payload' => $payload
+        ]) . PHP_EOL;
+        file_put_contents('/var/log/xss_honeypot.log', $logEntry, FILE_APPEND);
 
         echo "<h1>Blocked!</h1>";
         echo "<p>Your attempt was detected and blocked.</p>";
