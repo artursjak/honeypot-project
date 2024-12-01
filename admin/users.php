@@ -37,8 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_user_id'])) {
 // Determine if we should filter by logged in users
 $filter_logged_in = isset($_GET['filter']) && $_GET['filter'] === 'logged_in';
 $users_stmt = $filter_logged_in 
-    ? $db->prepare("SELECT id, fullname, email, username, password, isDisabled, isAdmin, isLoggedIn, created_at FROM users WHERE isLoggedIn = 1")
-    : $db->prepare("SELECT id, fullname, email, username, password, isDisabled, isAdmin, isLoggedIn, created_at FROM users");
+    ? $db->prepare("SELECT id, fullname, email, username, isDisabled, isAdmin, isLoggedIn, created_at FROM users WHERE isLoggedIn = 1")
+    : $db->prepare("SELECT id, fullname, email, username, isDisabled, isAdmin, isLoggedIn, created_at FROM users");
 
 $users_result = $users_stmt->execute();
 ?>
@@ -152,7 +152,6 @@ $users_result = $users_stmt->execute();
                             <th>Full Name</th>
                             <th>Email</th>
                             <th>Username</th>
-                            <th>Password</th>
                             <th>isDisabled</th>
                             <th>isAdmin</th>
                             <th>isLoggedIn</th>
@@ -166,7 +165,6 @@ $users_result = $users_stmt->execute();
                                 <td><?= htmlspecialchars($user['fullname']) ?></td>
                                 <td><?= htmlspecialchars($user['email']) ?></td>
                                 <td><?= htmlspecialchars($user['username']) ?></td>
-                                <td><?= htmlspecialchars($user['password']) ?></td>
                                 <td><?= $user['isDisabled'] ? 'Yes' : 'No' ?></td>
                                 <td><?= $user['isAdmin'] ? 'Yes' : 'No' ?></td>
                                 <td><?= $user['isLoggedIn'] ? 'Yes' : 'No' ?></td>
