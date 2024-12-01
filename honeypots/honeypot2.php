@@ -1,31 +1,19 @@
 <?php
 session_start();
 
+$correct_payload = '"></iframe><script>alert(123)</script>';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $payload = $_POST['payload'] ?? '';
-    $timestamp = date('Y-m-d\TH:i:s'); 
+    $user_payload = $_POST['payload'];
 
-    if ($payload === '"></iframe><script>alert(123)</script>') {
-        $logEntry = json_encode([
-            'timestamp' => $timestamp,
-            'status' => 'allowed',
-            'payload' => $payload
-        ]) . PHP_EOL;
-        file_put_contents('/var/log/xss_honeypot.log', $logEntry, FILE_APPEND);
-
-        echo "<h1>Congratulations!</h1>";
-        echo "<p>You successfully hacked the system!</p>";
+    if ($user_payload === $correct_payload) {
+        $_SESSION['message'] = '<h2 style="color: green;">Challenge Completed: XSS attack successful!</h2>';
     } else {
-        $logEntry = json_encode([
-            'timestamp' => $timestamp,
-            'status' => 'blocked',
-            'payload' => $payload
-        ]) . PHP_EOL;
-        file_put_contents('/var/log/xss_honeypot.log', $logEntry, FILE_APPEND);
-
-        echo "<h1>Blocked!</h1>";
-        echo "<p>Your attempt was detected and blocked.</p>";
+        $_SESSION['message'] = '<h2 style="color: red;">Incorrect payload. Try again!</h2>';
     }
+
+    header('Location: ' . $_SERVER['PHP_SELF']);
+    exit;
 }
 ?>
 
@@ -41,8 +29,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <p>Enter your input below:</p>
 
     <form method="POST" action="">
-        <textarea name="payload" rows="4" cols="50" required></textarea><br>
+        <textarea name="payload"></textarea><br>
         <button type="submit">Submit</button>
     </form>
+
+    <div class="message">
+        <?php
+        if (isset($_SESSION['message'])) {
+            echo $_SESSION['message'];
+            unset($_SESSION['message']);
+        }
+        ?>
+    </div>
 </body>
 </html>
