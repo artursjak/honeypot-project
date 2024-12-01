@@ -28,19 +28,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Login Page</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Honeypot Login</title>
 </head>
 <body>
-    <form method="post">
+    <h1>Login Page</h1>
+    <form method="POST" action="">
         <label for="username">Username:</label>
-        <input type="text" id="username" name="username" required><br>
+        <input type="text" name="username" id="username" required><br>
+
         <label for="password">Password:</label>
-        <input type="password" id="password" name="password" required><br>
-        <input type="submit" value="Login">
+        <input type="password" name="password" id="password" required><br>
+
+        <button type="submit">Login</button>
     </form>
-    <p>Hint: Log in as admin.</p>
-    <a href="index.php">Back to Honeypots</a>
+    <p><strong>Hint:</strong> Log in as admin.</p>
+
+    <form action="index.php" method="get">
+        <button type="submit">Back To Honeypots</button>
+    </form>
+
+    <form action="/index.php" method="get">
+        <button type="submit">Back To Home Page</button>
+    </form>
+
+    <form action="/login.php" method="get">
+        <button type="submit">Go To Log In page</button>
+    </form>
 </body>
 </html>
