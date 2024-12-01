@@ -1,14 +1,15 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 session_start();
 
 // Database connection
-$db = new SQLite3('/usr/share/nginx/Honeypot-group-33/honeypot.db'); // Ensure this path is correct and accessible
+$db = new SQLite3('/usr/share/nginx/Honeypot-group-33/honeypot.db');
+if (!$db) {
+    die("Database connection failed: " . SQLite3::lastErrorMsg());
+}
 
-// Create the users table if it doesn't exist
-
-
-
-// Function to sanitize and escape inputs
+// Function to sanitize and escape inputs (this won't prevent SQL injection)
 function sanitizeInput($input) {
     return htmlspecialchars(strip_tags($input));
 }
@@ -18,8 +19,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = sanitizeInput($_POST['username']);
     $password = sanitizeInput($_POST['password']);
 
-    // Attempt to log in using user input
+    // Vulnerable SQL query (this is intentional for the honeypot)
     $sql = "SELECT * FROM users_honeypot WHERE username = '$username' AND password = '$password'";
+    
+    // Debug output
+    echo "<pre>Executing SQL: $sql</pre>";
+
+    // Execute the query
     $result = $db->query($sql);
     $user = $result ? $result->fetchArray(SQLITE3_ASSOC) : null;
 
@@ -36,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQLi Honeypot Login</title>
 </head>
 <body>
     <h1>Login Page</h1>
