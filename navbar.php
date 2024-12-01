@@ -37,7 +37,7 @@ if (isset($_SESSION['username'])) {
             <a class="nav-link" href="index.php">Home <span class="sr-only">(current)</span></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="watches.php">Watches</a>
+            <a class="nav-link" href="/honeypots/index.php">Honyepots</a>
           </li>
           <li class="nav-item">
             <a class="nav-link" href="about.php">About</a>
