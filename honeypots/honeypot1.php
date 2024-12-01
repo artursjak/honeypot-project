@@ -1,4 +1,14 @@
 <?php
+
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+session_start();
+
+// Database connection
+$db = new SQLite3('/usr/share/nginx/Honeypot-group-33/honeypot.db');
+if (!$db) {
+    die("Database connection failed: " . SQLite3::lastErrorMsg());
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = $_POST['username'] ?? '';
     $password = $_POST['password'] ?? '';
