@@ -7,7 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user_payload = $_POST['payload'];
 
     if ($user_payload === $correct_payload) {
-        $_SESSION['message'] = '<h2 style="color: green;">Challenge Completed: XSS attack successful!</h2>';
+        $_SESSION['message'] = '<h2 style="color: green;">Congratulations! XSS attack successful!</h2>';
     } else {
         $_SESSION['message'] = '<h2 style="color: red;">Incorrect payload. Try again!</h2>';
     }
