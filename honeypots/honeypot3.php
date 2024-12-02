@@ -3,8 +3,10 @@ $message = "";
 if (isset($_GET['file'])) { 
     $file = $_GET['file'];
 
-    if (strpos($file, '../') !== false) {
-        $message = "<h2 class='success'>Congratulations!: Directory Traversal Exploited!</h2>";
+    if ($file === '../files/passwords.txt') {
+        $message = "<h2 class='success'>Congratulations!: You found the correct file!</h2>";
+    } elseif (strpos($file, '../') !== false) {
+        $message = "Directory traversal attempt detected, but incorrect file.";
     } else {
         $message = "Your input has been processed.";
     }
