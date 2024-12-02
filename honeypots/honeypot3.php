@@ -1,15 +1,21 @@
 <?php
 $message = "";
+$allowed_files = ['config.txt', 'passwords.txt'];
+$base_dir = realpath('../files/')
 if (isset($_GET['file'])) {
     $file = $_GET['file'];
-    $content = @file_get_contents("../files/$file"); 
-    if ($content) {
-        $message = nl2br(htmlspecialchars($content));
-        if (strpos($file, '../') !== false) {
-            $message .= "<h2 class='success'>Congratulations!: Directory Traversal Exploited!</h2>";
+
+    if (in_array($file, $allowed_files)) {
+        $file_path = realpath($base_dir . '/' . $file);
+
+        if (strpos($file_path, $base_dir) === 0 && file_exists($file_path)) {
+            $content = file_get_contents($file_path);
+            $message = nl2br(htmlspecialchars($content));
+        } else {
+            $message = "File not found or access denied.";
         }
     } else {
-        $message = "File not found.";
+        $message = "Access denied.";
     }
 }
 ?>
