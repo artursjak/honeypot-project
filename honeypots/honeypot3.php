@@ -3,9 +3,7 @@ $message = "";
 if (isset($_GET['file'])) { 
     $file = $_GET['file'];
 
-    if ($file === '../files/passwords.txt') {
-        $message = "<h2 class='success'>Congratulations!: You found the correct file!</h2>";
-    } elseif (strpos($file, '../') !== false) {
+    if (strpos($file, '../') !== false) {
         $message = "<h2 class='success'>Congratulations!: Directory Traversal Exploited!</h2>";
     } else {
         $message = "Your input has been processed.";
@@ -32,7 +30,7 @@ if (isset($_GET['file'])) {
         <?php if (isset($message)) echo $message; ?>
     </div>
 </div>
-    <!-- <p><strong>Hint:</strong> Li4vZmlsZXMvcGFzc3dvcmRzLnR4dA== </p> -->
+    <!-- <p><strong>Hint:</strong> Li4vZmlsZXMvcGFzc3dvcmRzLnR4dA==</p> -->
 <form action="index.php" method="get">
         <button type="submit">Back To Honeypots</button>
     </form>
