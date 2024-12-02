@@ -15,7 +15,12 @@ With Logging for payloads that are attempted
 This honeypot allows a single payload to appear as a succesful exploit giving fake success notification
 SOLUTION - "</iframe><script>alert(123)</script
 
-Honeypot Nr3 - 
+Honeypot Nr3 - Directory Traversal
+
+Simple directory traversal vulnerability mimic to analyze behaviour
+Gives a simple success message
+
+SOLUTION - ../ in the file path
 
 Overview secure part of web environment
 
