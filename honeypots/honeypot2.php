@@ -41,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         ?>
     </div>
+    <p><strong>Hint:</strong> /payloads.txt</p>
     <form action="index.php" method="get">
         <button type="submit">Back To Honeypots</button>
     </form>
