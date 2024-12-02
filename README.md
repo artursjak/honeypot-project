@@ -8,6 +8,9 @@ Overview honeypots with solution
 
 Honeypot Nr1 - SQLi 
 
+The goal of this honeypot challenge is to log in to fake admin account exploiting SQLi vulnerability.
+SOLUTION - enter "admin' OR '1'='1' --" in password or username input.
+
 Honeypot Nr2 - XSS
 
 Simple XSS Honeypot  
@@ -20,7 +23,7 @@ Honeypot Nr3 - Directory Traversal
 Simple directory traversal vulnerability mimic to analyze behaviour
 Gives a simple success message
 
-SOLUTION - ../ in the file path
+SOLUTION - ../files/passwords.txt in the file path
 
 Overview secure part of web environment
 
@@ -83,33 +86,123 @@ Step by step guide to setup the environment
 - Create certificates:  
 
  `sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/ssl/private/nginx-selfsigned.key -out /etc/ssl/certs/nginx-selfsigned.crt`
+ - Hide version of NGINX by setting `server_tokens` directive to `off`
 
 `sudo nano /etc/nginx/conf.d/default.conf`
 
 ```
 server {
-    listen              443 ssl;
-    server_name         honeypot.websecurity;
-    ssl_certificate     /etc/ssl/certs/nginx-selfsigned.crt;
-    ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
-    ssl_protocols       TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;
-    ssl_ciphers         HIGH:!aNULL:!MD5;
+    listen       80;
+    http2 on;
+    server_name  localhost;
+    server_tokens off;
 
-    root   /usr/share/nginx/websecurity;
-    index  index.html index.htm index.php;
+    return 301 https://$host$request_uri;
 
     location / {
-        
-		
+        limit_req zone=one burst=10 nodelay;
+        try_files $uri $uri/ =404;
+     }
+
+}
+
+server {
+    listen       443 ssl;
+    http2 on;
+    server_name localhost;
+
+    ssl_certificate     /etc/ssl/certs/nginx-selfsigned.crt;
+    ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
+    ssl_protocols       TLSv1.3;
+    ssl_ciphers         HIGH:!aNULL:!MD5;
+
+    server_tokens off;
+
+    add_header X-Content-Type-Options nosniff;
+    add_header X-Frame-Options SAMEORIGIN;
+    add_header X-XSS-Protection "1; mode=block";
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; object-src 'none';";
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+
+    root /usr/share/nginx/Honeypot-group-33;
+    index index.html index.htm index.php;
+
+    # Enable ModSecurity
+    modsecurity on;
+    modsecurity_rules_file /etc/nginx/modsec/main.conf;
+
+
+    location / {
+      limit_except GET POST { deny all; } # Only allow GET and POST
+      limit_req zone=one burst=10 nodelay;
+      try_files $uri $uri/ =404;
     }
 
-    location ~ \.php$ {
+    location ~ \.php {
+      fastcgi_pass    unix:/run/php/php8.2-fpm.sock;
+      fastcgi_param   SCRIPT_FILENAME  $document_root$fastcgi_script_name;
+      include         fastcgi_params;
+    }
+
+    #error_page  404              /404.html;
+
+    # redirect server error pages to the static page /50x.html
+    #
+    error_page   500 502 503 504  /50x.html;
+    location = /50x.html {
+        root   /usr/share/nginx/Honeypot-group-33;
+    }
+}
+    
+```
+
+- Configure config for a webpage at a random port:
+  `sudo nano /etc/nginx/conf.d/randompage.conf`
+```
+server {
+    listen 584;
+    server_name localhost;
+
+    root /usr/share/nginx/random_port_site;
+    index index.html index.php;
+
+    location / {
+        limit_req zone=one burst=10 nodelay;
+        try_files $uri $uri/ =404;
+    }
+
+ location ~ \.php$ {
         fastcgi_pass unix:/run/php/php8.2-fpm.sock;
         fastcgi_param  SCRIPT_FILENAME   $document_root$fastcgi_script_name;
         include fastcgi_params;
     }
+
+    # Prevent MIME type sniffing (protects dynamically loaded resources)
+    add_header X-Content-Type-Options "nosniff";
+
+    # Define a basic Content-Security-Policy to prevent inline scripts and content from untrusted sources
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; object-src 'none';";
+
+    # Prevent embedding in iframes (clickjacking protection for sensitive pages)
+    add_header X-Frame-Options "SAMEORIGIN";
+
+    # Add HSTS header
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+
+    # Prevent simple XSS attacks
+    add_header X-XSS-Protection "1; mode=block";
+
+
+
+    # Enable ModSecurity
+    modsecurity on;
+    modsecurity_rules_file /etc/nginx/modsec/main.conf;
+
+
 }
 ```
+- For both default.conf and randompage.conf add "limit_req zone=one burst=10 nodelay;" in "location / " object to specify how many requests can be made from a single IP address within a certain time period. Can help protect the server from being overwhelmed by too many requests, which can be particularly useful against denial-of-service (DoS) attacks or abusive traffic patterns.
+
 
 - Add necessary headers to the config:
 
@@ -130,12 +223,42 @@ server {
     add_header X-XSS-Protection "1; mode=block";
 ```
 
-- Hide version of NGINX by setting `server_tokens` directive to `off`
+- Add " limit_req_zone $binary_remote_addr zone=one:10m rate=10r/s " line to enable rate limit, which is also configured in default.conf, randompage.conf.
 `sudo nano /etc/nginx/nginx.conf`
 ```
+user  nginx;
+worker_processes  auto;
+
+error_log  /var/log/nginx/error.log notice;
+pid        /var/run/nginx.pid;
+
+load_module modules/ngx_http_modsecurity_module.so;
+
+events {
+    worker_connections  1024;
+}
+
+
 http {
-    server_tokens off;
-    ...
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+
+    log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
+                      '$status $body_bytes_sent "$http_referer" '
+                      '"$http_user_agent" "$http_x_forwarded_for"';
+
+    access_log  /var/log/nginx/access.log  main;
+
+    sendfile        on;
+    #tcp_nopush     on;
+
+    keepalive_timeout  65;
+
+    limit_req_zone $binary_remote_addr zone=one:10m rate=10r/s;
+
+    #gzip  on;
+
+    include /etc/nginx/conf.d/*.conf;
 }
 ```
 
@@ -147,32 +270,7 @@ Edited Admin panel, login, avatar, navigation and added our own database removin
 
 Cloned then from https://github.com/UnknownTipchik/Honeypot-group-33/tree/main
 
-# Part 2: Elastic Stack
-
-### 1. Installing and configuring elastic stack
-
-Changed given elastic stack password
-
-### 2. Setup Kibana
-
-`sudo apt install kibana`
-
-- Uncomment and modify lines in kibana.yml
-`/etc/kibana/kibana.yml`
-```
-server.host: "::"
-server.port: 5601
-```
-
-- Enable and start the services
-
-`sudo systemctl enable kibana`
-`sudo systemctl start kibana`
-
-- Create installation token for Kibana.
-`sudo /usr/share/elasticsearch/bin/elasticsearch-create-enrollment-token -s kibana`
-
-# Part 3: Filebeat
+# Part 2: Filebeat
 
 ### 1. In the VM with NGINX server, install Filebeat
 
@@ -197,16 +295,27 @@ server.port: 5601
 ```
 output.elasticsearch:
   # Array of hosts to connect to.
-  hosts: ["ELASTICSTACK_IP:9200"]
+  hosts: ["elk.hp.technet.howest.be:9200"]
+
+  # Performance preset - one of "balanced", "throughput", "scale",
+  # "latency", or "custom".
+  preset: balanced
+
   # Protocol - either `http` (default) or `https`.
   protocol: "https"
+
   # Authentication credentials - either API key or username/password.
   #api_key: "id:api_key"
-  username: "elastic"
-  password: "ELASTIC_PASSWORD"
+  username: "group-33"
+  password: "elkhnptjas1"
+
   ssl:
-    enabled: true
-    ca_trusted_fingerprint: "ELASTIC_GENERATED_FINGERPRINT"
+        enabled: true
+        ca_trusted_fingeprint: "283B8D5987C5EE09280451F532CCFB2E1AB777ED2955FA5F1B6FD1ADA85AB67E"
+        verification_mode: "none"
+  index: "group-33-filebeat"
+setup.template.name: "group-33-filebeat"
+setup.template.pattern: "group-33-filebeat"
 ```
 
 - Enable the filebeat module nginx:
