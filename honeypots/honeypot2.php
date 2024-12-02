@@ -41,5 +41,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         ?>
     </div>
+    <form action="index.php" method="get">
+        <button type="submit">Back To Honeypots</button>
+    </form>
+
+    <form action="/index.php" method="get">
+        <button type="submit">Back To Home Page</button>
+    </form>
+
+    <form action="/login.php" method="get">
+        <button type="submit">Go To Log In Page</button>
+    </form>
 </body>
 </html>
