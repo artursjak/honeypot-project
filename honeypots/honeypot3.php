@@ -4,6 +4,7 @@ $allowed_files = ['config.txt', 'passwords.txt'];
 $base_dir = realpath('../files/')
 if (isset($_GET['file'])) {
     $file = $_GET['file'];
+    $content = @file_get_contents("../files/$file");
 
     if (in_array($file, $allowed_files)) {
         $file_path = realpath($base_dir . '/' . $file);
