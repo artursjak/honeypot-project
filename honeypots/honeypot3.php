@@ -2,16 +2,11 @@
 $message = "";
 if (isset($_GET['file'])) { 
     $file = $_GET['file'];
-    $content = @file_get_contents("../files/$file"); 
 
-    if ($content) {
-        $message = nl2br(htmlspecialchars($content)); 
-
-        if (strpos($file, '../') !== false) {
-            $message .= "<h2 class='success'>Congratulations!: Directory Traversal Exploited!</h2>";
-        }
+    if (strpos($file, '../') !== false) {
+        $message = "<h2 class='success'>Congratulations!: Directory Traversal Exploited!</h2>";
     } else {
-        $message = "File not found."; 
+        $message = "Your input has been processed.";
     }
 }
 ?>
