@@ -2,7 +2,7 @@
 $message = "";
 if (isset($_GET['file'])) {
     $file = $_GET['file'];
-    $content = @file_get_contents("../uploads/$file"); 
+    $content = @file_get_contents("../files/$file"); 
     if ($content) {
         $message = nl2br(htmlspecialchars($content));
         if (strpos($file, '../') !== false) {
