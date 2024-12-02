@@ -58,6 +58,7 @@ We have 2 dashboards
     Request rate by ip - To detect pattern of attack
 
 Step by step guide to setup the environment
+# Part 1: NGINX
 
 #### 1. Installing NGINX
 
@@ -345,12 +346,7 @@ Docs: https://www.elastic.co/guide/en/beats/filebeat/main/filebeat-module-nginx.
 `sudo systemctl enable filebeat`
 `sudo systemctl start filebeat`
 
-### 3. Setup Filebeat on Kibana
-
-- Go to the Kibana menu / Analytics / Discover
-- Select the filebeat index at the top right of the discover page.
-
-# Part 4: WAF
+# Part 3: WAF
 
 ### 1. In the VM with NGINX server, install ModSecurity Framework
 
@@ -402,7 +398,6 @@ load_module modules/ngx_http_modsecurity_module.so;
 
 ### 3. Configure ModSecurity
 
-- Edit the configuration file to adjust the rules to detect and block traffic.
 `sudo mkdir /etc/nginx/modsec`
 
 `sudo git clone https://github.com/coreruleset/coreruleset /opt/coreruleset`  
@@ -415,10 +410,6 @@ load_module modules/ngx_http_modsecurity_module.so;
 
 `sudo cp ~/ModSecurity/modsecurity.conf-recommended /etc/nginx/modsec/modsecurity.conf`
 
-`sudo nano /etc/nginx/modsec/modsecurity.conf`
-```
-SecRuleEngine On
-```
 
 - Create and edit `/etc/nginx/modsec/main.conf`. And add the following lines to the config file:
 
