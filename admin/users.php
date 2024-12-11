@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-require_once 'checkfunc.php';
+require_once '../checkfunc.php';
 
 // Database connection
 $db = new SQLite3('/usr/share/nginx/Honeypot-group-33/database.db');
