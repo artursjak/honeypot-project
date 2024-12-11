@@ -4,7 +4,7 @@ session_start();
 require_once '../checkfunc.php';
 
 if ($_SESSION['logincheck'] != true) {
-  header('Location: login.php');
+  header('Location: /login.php');
 }
 
 // Check if the user is disabled
