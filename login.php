@@ -1,11 +1,12 @@
 <?php
 session_start(); // Start session at the top
 
-if (isset($_GET['error']) && $_GET['error'] == 'disabled') {
-    echo "<p style='color: red;'>Your account has been disabled.</p>";
-}
 $login = false;
 $showErr = ""; // Initialize the error message
+
+if (isset($_GET['error']) && $_GET['error'] == 'disabled') {
+    $showErr = "Your account has been disabled";
+}
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Database path
