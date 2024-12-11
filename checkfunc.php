@@ -1,4 +1,6 @@
 <?php
+$db = new SQLite3('/usr/share/nginx/Honeypot-group-33/database.db');
+
 function checkUserStatus($db) {
     if (isset($_SESSION['username'])) {
         $stmt = $db->prepare("SELECT isDisabled FROM users WHERE username = :username");
