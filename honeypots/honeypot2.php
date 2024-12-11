@@ -1,6 +1,15 @@
 <?php
 session_start();
 
+require_once '../checkfunc.php';
+
+if ($_SESSION['logincheck'] != true) {
+  header('Location: /login.php');
+}
+
+// Check if the user is disabled
+checkUserStatus($db);
+
 $correct_payload = '"></iframe><script>alert(123)</script>';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

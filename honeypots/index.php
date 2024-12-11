@@ -1,6 +1,14 @@
 <?php
 session_start();
-// You can add any session handling or initialization code here
+
+require_once '../checkfunc.php';
+
+if ($_SESSION['logincheck'] != true) {
+  header('Location: /login.php');
+}
+
+// Check if the user is disabled
+checkUserStatus($db);
 ?>
 
 <!DOCTYPE html>

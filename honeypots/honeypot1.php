@@ -1,6 +1,15 @@
 <?php
 session_start();
 
+require_once '../checkfunc.php';
+
+if ($_SESSION['logincheck'] != true) {
+  header('Location: /login.php');
+}
+
+// Check if the user is disabled
+checkUserStatus($db);
+
 // Database connection
 $db = new SQLite3('/usr/share/nginx/Honeypot-group-33/honeypot.db');
 if (!$db) {

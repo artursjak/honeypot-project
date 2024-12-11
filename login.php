@@ -4,6 +4,10 @@ session_start(); // Start session at the top
 $login = false;
 $showErr = ""; // Initialize the error message
 
+if (isset($_GET['error']) && $_GET['error'] == 'disabled') {
+    $showErr = "Your account has been disabled";
+}
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Database path
     $db_path = '/usr/share/nginx/Honeypot-group-33/database.db';

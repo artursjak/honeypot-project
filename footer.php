@@ -1,3 +1,15 @@
+<?php
+
+require_once 'checkfunc.php';
+
+session_start();
+if ($_SESSION['logincheck'] != true) {
+  header('Location: login.php');
+}
+
+// Check if the user is disabled
+checkUserStatus($db);
+?>
   <footer class="footer_section">
     <div class="container">
       <div class="row">
