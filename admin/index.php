@@ -1,6 +1,8 @@
 <?php
 session_start();
 
+require_once 'checkfunc.php';
+
 // Connect to the SQLite database
 $db = new SQLite3('/usr/share/nginx/Honeypot-group-33/database.db');
 
@@ -9,6 +11,10 @@ if ($_SESSION['logincheck'] != true) {
     header('Location: /login.php');
     exit();
 }
+
+
+// Check if the user is disabled
+checkUserStatus($db);
 
 // Fetch user's admin status from the database
 $username = $_SESSION['username'];
