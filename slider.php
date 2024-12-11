@@ -1,3 +1,16 @@
+<?php
+session_start();
+
+require_once 'checkfunc.php';
+
+if ($_SESSION['logincheck'] != true) {
+  header('Location: login.php');
+}
+
+// Check if the user is disabled
+checkUserStatus($db);
+?>
+
 <section class="slider_section ">
   <div id="customCarousel1" class="carousel slide" data-ride="carousel">
     <div class="carousel-inner">

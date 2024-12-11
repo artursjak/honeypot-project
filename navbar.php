@@ -1,6 +1,8 @@
 <?php
 session_start();
 
+require_once 'checkfunc.php';
+
 // Connect to the SQLite database
 $db = new SQLite3('/usr/share/nginx/Honeypot-group-33/database.db');
 
@@ -18,6 +20,10 @@ if (isset($_SESSION['username'])) {
 } else {
     $isAdmin = false; // Default to not admin if user is not logged in
 }
+
+
+// Check if the user is disabled
+checkUserStatus($db);
 ?>
 
 <header class="header_section">

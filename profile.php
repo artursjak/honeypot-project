@@ -1,6 +1,8 @@
 <?php
 session_start();
 
+require_once 'checkfunc.php';
+
 // Database connection
 $db = new SQLite3('/usr/share/nginx/Honeypot-group-33/database.db');
 
@@ -9,6 +11,10 @@ if (!isset($_SESSION['logincheck']) || $_SESSION['logincheck'] !== true) {
     header('Location: login.php');
     exit(); // Ensure script stops after redirect
 }
+
+
+// Check if the user is disabled
+checkUserStatus($db);
 
 // Get the current user info from the database
 function getUserInfo($db, $username) {
