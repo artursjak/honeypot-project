@@ -1,4 +1,14 @@
 <?php
+session_start();
+
+require_once '../checkfunc.php';
+
+if ($_SESSION['logincheck'] != true) {
+  header('Location: login.php');
+}
+
+// Check if the user is disabled
+checkUserStatus($db);
 $message = "";
 if (isset($_GET['file'])) { 
     $file = $_GET['file'];
