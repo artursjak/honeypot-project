@@ -18,7 +18,7 @@ function checkUserStatus($db) {
         if ($user && $user['isDisabled']) {
             session_unset();
             session_destroy();
-            header("Location: login.php?error=disabled");
+            header("Location: /login.php?error=disabled");
             exit();
         }
     }
