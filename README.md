@@ -16,7 +16,7 @@ Honeypot Nr2 - XSS
 Simple XSS Honeypot  
 With Logging for payloads that are attempted
 This honeypot allows a single payload to appear as a succesful exploit giving fake success notification
-SOLUTION - "</iframe><script>alert(123)</script
+SOLUTION - "</iframe><script>alert(123)</script>
 
 Honeypot Nr3 - Directory Traversal
 
